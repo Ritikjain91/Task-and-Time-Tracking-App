@@ -14,7 +14,7 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default('7d'),
   CORS_ORIGIN: z.string().default('http://localhost:3000'),
   GEMINI_API_KEY: z.string().optional().default(''),
-  GEMINI_MODEL: z.string().optional().default('gemini-2.5-flash'),
+  GEMINI_MODEL: z.string().optional().default('gemini-3.8-flash'),
   OPENAI_API_KEY: z.string().optional().default(''),
   OPENAI_MODEL: z.string().optional().default('gpt-4o-mini')
 });
@@ -48,8 +48,8 @@ export const env = {
   corsOrigins: raw.CORS_ORIGIN.split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
-  geminiApiKey: raw.GEMINI_API_KEY.trim(),
-  geminiModel: raw.GEMINI_MODEL.trim() || 'gemini-2.5-flash',
-  openaiApiKey: raw.OPENAI_API_KEY.trim(),
+  geminiApiKey: isTest ? '' : raw.GEMINI_API_KEY.trim(),
+  geminiModel: raw.GEMINI_MODEL.trim() || 'gemini-3.8-flash',
+  openaiApiKey: isTest ? '' : raw.OPENAI_API_KEY.trim(),
   openaiModel: raw.OPENAI_MODEL.trim() || 'gpt-4o-mini'
 };

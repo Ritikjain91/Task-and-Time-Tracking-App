@@ -163,42 +163,55 @@ async function tryGeminiEnhance(rawInput: string): Promise<EnhancedTaskSuggestio
 Input: "${rawInput}"
 Respond ONLY with valid JSON: {"title": "...", "description": "..."}`;
 
-  try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      env.geminiModel
-    )}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(8000),
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.3,
-          responseMimeType: 'application/json'
-        }
-      })
-    });
-    if (!response.ok) return null;
+  const candidateModels = Array.from(
+    new Set([
+      env.geminiModel,
+      'gemini-3.8-flash',
+      'gemini-flash-latest',
+      'gemini-flash-lite-latest'
+    ])
+  );
 
-    const data = (await response.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) return null;
+  for (const model of candidateModels) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(5000),
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.3,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+      if (!response.ok) continue;
 
-    const parsed = extractJsonPayload(rawText);
-    if (!parsed?.title || !parsed?.description) return null;
+      const data = (await response.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      };
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) continue;
 
-    return {
-      title: parsed.title,
-      description: parsed.description,
-      source: 'gemini',
-      rawInput
-    };
-  } catch {
-    return null;
+      const parsed = extractJsonPayload(rawText);
+      if (!parsed?.title || !parsed?.description) continue;
+
+      return {
+        title: parsed.title,
+        description: parsed.description,
+        source: 'gemini',
+        rawInput
+      };
+    } catch {
+      continue;
+    }
   }
+
+  return null;
 }
 
 async function tryOpenAiEnhance(rawInput: string): Promise<EnhancedTaskSuggestion | null> {
