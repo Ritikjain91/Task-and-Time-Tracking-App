@@ -1,0 +1,30 @@
+import { createApp } from './app';
+import { env } from './config/env';
+import { runMigrations } from './db/migrate';
+import { pool } from './db/pool';
+
+async function startServer() {
+  await runMigrations();
+
+  const app = createApp();
+  const server = app.listen(env.port, () => {
+    console.log(`TaskPulse API running on http://localhost:${env.port} (${env.nodeEnv})`);
+  });
+
+  const shutdown = async (signal: string) => {
+    console.log(`${signal} received, shutting down gracefully...`);
+    server.close(async () => {
+      await pool.end();
+      process.exit(0);
+    });
+  };
+
+  process.on('SIGINT', () => void shutdown('SIGINT'));
+  process.on('SIGTERM', () => void shutdown('SIGTERM'));
+}
+
+startServer().catch(async (err) => {
+  console.error('Failed to start server:', err);
+  await pool.end();
+  process.exit(1);
+});
