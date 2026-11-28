@@ -46,7 +46,7 @@ export const env = {
   jwtSecret: raw.JWT_SECRET,
   jwtExpiresIn: raw.JWT_EXPIRES_IN,
   corsOrigins: raw.CORS_ORIGIN.split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean),
   geminiApiKey: isTest ? '' : raw.GEMINI_API_KEY.trim(),
   geminiModel: raw.GEMINI_MODEL.trim() || 'gemini-3.8-flash',

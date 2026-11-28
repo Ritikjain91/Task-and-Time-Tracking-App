@@ -4,6 +4,15 @@ import { runMigrations } from './db/migrate';
 import { pool } from './db/pool';
 
 async function startServer() {
+  try {
+    const dbUrl = new URL(env.databaseUrl);
+    console.log(
+      `Connecting to PostgreSQL at ${dbUrl.hostname}:${dbUrl.port || '5432'}${dbUrl.pathname} (ssl=${env.dbSsl})`
+    );
+  } catch {
+    console.log(`Connecting to PostgreSQL (ssl=${env.dbSsl})`);
+  }
+
   await runMigrations();
 
   const app = createApp();
