@@ -1,12 +1,15 @@
+import dns from 'dns';
 import { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 import { env } from '../config/env';
+
+dns.setDefaultResultOrder('ipv4first');
 
 export const pool = new Pool({
   connectionString: env.databaseUrl,
   ssl: env.dbSsl ? { rejectUnauthorized: false } : false,
   max: 15,
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000
+  connectionTimeoutMillis: 15000
 });
 
 pool.on('error', (err) => {

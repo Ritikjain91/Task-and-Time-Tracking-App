@@ -2,6 +2,7 @@ import { createApp } from './app';
 import { env } from './config/env';
 import { runMigrations } from './db/migrate';
 import { pool } from './db/pool';
+import { seedDemoData } from './db/seed';
 
 async function startServer() {
   try {
@@ -14,6 +15,9 @@ async function startServer() {
   }
 
   await runMigrations();
+  if (process.env.SEED_DEMO !== 'false') {
+    await seedDemoData();
+  }
 
   const app = createApp();
   const server = app.listen(env.port, () => {

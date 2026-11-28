@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import { runMigrations } from './migrate';
 import { pool, withTransaction } from './pool';
 
-async function seed() {
+export async function seedDemoData() {
   await runMigrations();
 
   const demoEmail = 'demo@taskpulse.app';
@@ -131,13 +131,15 @@ async function seed() {
   console.log('Seeded demo user:', demoEmail, '/ DemoPass123!');
 }
 
-seed()
-  .then(async () => {
-    await pool.end();
-    process.exit(0);
-  })
-  .catch(async (err) => {
-    console.error('Seed failed:', err);
-    await pool.end();
-    process.exit(1);
-  });
+if (require.main === module) {
+  seedDemoData()
+    .then(async () => {
+      await pool.end();
+      process.exit(0);
+    })
+    .catch(async (err) => {
+      console.error('Seed failed:', err);
+      await pool.end();
+      process.exit(1);
+    });
+}
