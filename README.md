@@ -6,13 +6,15 @@ A full-stack productivity workspace built with **Next.js**, **Node.js**, **Expre
 
 ## Live Demo & Test Credentials
 
-- **Live Demo:** _Not yet deployed to a public host (ready for 1-click deployment via `render.yaml`, Vercel + Render, or Docker Compose — see [Deployment](#deployment))._
+- :white_check_mark: **Live Demo App (Vercel):** https://task-and-time-tracking-app-livid.vercel.app
+- :white_check_mark: **Live Backend API (Render):** https://task-and-time-tracking-app-1p87.onrender.com/api/health
+- :white_check_mark: **Working Auth / Seeded Test Credentials:**
+  - **Email:** `demo@taskpulse.app`
+  - **Password:** `DemoPass123!`
+  - *(Or click **Try Demo Account** on the login page, or register a fresh account on `/signup`.)*
 - **Local Development URLs:**
   - Frontend: `http://localhost:3000`
   - Backend API: `http://localhost:4000/api`
-- **Seeded Demo Account (Working Auth):**
-  - **Email:** `demo@taskpulse.app`
-  - **Password:** `DemoPass123!`
 
 ---
 
